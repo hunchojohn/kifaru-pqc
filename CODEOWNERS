@@ -1,0 +1,8 @@
+# The repository owner is currently the sole known reviewer; add named teams before scaling.
+* @hunchojohn
+
+/src/kifaru_pqc/ @hunchojohn
+/tests/ @hunchojohn
+/docs/standards/ @hunchojohn
+/docs/security/ @hunchojohn
+/.github/ @hunchojohn

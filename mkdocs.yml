@@ -1,0 +1,20 @@
+site_name: Kifaru PQC
+docs_dir: docs
+nav:
+  - Architecture:
+      - Overview: architecture/overview.md
+  - Development:
+      - Package management: development/package-management.md
+  - Standards:
+      - Register: standards/standards-register.md
+  - Security:
+      - Review checklist: security/security-review-checklist.md
+  - ADRs:
+      - Modular monolith: adr/ADR-001-modular-monolith.md
+      - Python: adr/ADR-002-python-primary-language.md
+      - Evidence: adr/ADR-003-evidence-based-intelligence.md
+      - Providers: adr/ADR-004-provider-abstraction.md
+      - CBOM: adr/ADR-005-cyclonedx-cbom.md
+      - Private keys: adr/ADR-006-private-key-exclusion.md
+      - PostgreSQL: adr/ADR-007-postgresql-system-of-record.md
+      - Product separation: adr/ADR-008-engine-sdk-command-centre-separation.md

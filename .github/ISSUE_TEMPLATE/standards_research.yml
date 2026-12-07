@@ -1,0 +1,30 @@
+name: Standards research
+description: Request verification or interpretation of a standards reference
+title: "[Standards]: "
+labels: ["standards", "research"]
+body:
+  - type: textarea
+    id: reference
+    attributes:
+      label: Reference
+      description: Provide the authoritative URL and exact document or schema version.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Research question
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: Intended Kifaru use
+      description: Explain whether the result affects discovery, inventory, risk, migration, CBOM, or interoperability.
+  - type: checkboxes
+    id: status
+    attributes:
+      label: Status review
+      options:
+        - label: I have distinguished final standards, drafts, RFCs, and supporting projects.
+          required: true
