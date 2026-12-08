@@ -34,6 +34,7 @@ dependencies = [
   "psycopg[binary]>=3.2,<4",
   "cryptography>=44,<51",
   "typer>=0.15,<1",
+  "uvicorn[standard]>=0.34,<1",
 ]
 
 [project.optional-dependencies]
@@ -47,6 +48,9 @@ dev = [
   "ruff>=0.8,<1",
 ]
 integrations = []
+
+[project.scripts]
+kifaru-pqc = "kifaru_pqc.cli.main:app"
 
 [project.urls]
 Homepage = "https://github.com/hunchojohn/kifaru-pqc"

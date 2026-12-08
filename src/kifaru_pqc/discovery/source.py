@@ -16,6 +16,7 @@ from kifaru_pqc.discovery.models import DiscoveryResult
 
 COLLECTOR = "kifaru-source-discovery"
 COLLECTOR_VERSION = "0.1.0"
+MAX_SOURCE_BYTES = 10 * 1024 * 1024
 
 CRYPTO_LIBRARY_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"\bcryptography\b", re.IGNORECASE), "cryptography"),
@@ -39,6 +40,8 @@ ALGORITHM_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
 
 
 def discover_source_file(path: Path, project_id: UUID) -> DiscoveryResult:
+    if path.stat().st_size > MAX_SOURCE_BYTES:
+        raise ValueError("Source file exceeds the 10 MiB discovery size limit")
     payload = path.read_bytes()
     text = payload.decode("utf-8", errors="replace")
     evidence = Evidence(

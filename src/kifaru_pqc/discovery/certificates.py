@@ -29,10 +29,13 @@ COLLECTOR_VERSION = "0.1.0"
 
 PRIVATE_KEY_MARKERS = (
     b"-----BEGIN PRIVATE KEY-----",
+    b"-----BEGIN ENCRYPTED PRIVATE KEY-----",
     b"-----BEGIN RSA PRIVATE KEY-----",
     b"-----BEGIN EC PRIVATE KEY-----",
     b"-----BEGIN OPENSSH PRIVATE KEY-----",
+    b"-----BEGIN PGP PRIVATE KEY BLOCK-----",
 )
+MAX_CERTIFICATE_BYTES = 10 * 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -62,6 +65,8 @@ def _public_key_metadata(public_key: object) -> tuple[str, int | None]:
 
 
 def inspect_certificate(path: Path, project_id: UUID) -> DiscoveryResult:
+    if path.stat().st_size > MAX_CERTIFICATE_BYTES:
+        raise ValueError("Certificate exceeds the 10 MiB discovery size limit")
     payload = path.read_bytes()
     if _contains_private_key(payload):
         raise ValueError("Private-key material is not accepted")

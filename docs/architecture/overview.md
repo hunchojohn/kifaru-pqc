@@ -44,3 +44,5 @@ Future modules must not be exposed as working implementations until they contain
 The discovery module collects evidence and creates candidate cryptographic assets. It does not assign quantum risk, compliance status, or migration status. Source detections are inferred; package-manifest detections are observed from the declared dependency evidence.
 
 Certificate discovery accepts public PEM or DER certificates only. Private-key payloads are rejected; certificate records contain public subject, issuer, validity, signature, public-key, and fingerprint metadata.
+
+Configured TLS inspection accepts a named target and authorization reference. Public DNS resolution is verified before connection; private, loopback, link-local, and multicast targets require explicit private-network authorization. No private-key material is accepted or persisted.

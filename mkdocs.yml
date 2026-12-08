@@ -1,6 +1,7 @@
 site_name: Kifaru PQC
 docs_dir: docs
 nav:
+  - Quick start: quickstart.md
   - Architecture:
       - Overview: architecture/overview.md
       - Core domain: architecture/core-domain.md
@@ -11,6 +12,7 @@ nav:
       - Register: standards/standards-register.md
   - Security:
       - Review checklist: security/security-review-checklist.md
+      - API authentication: security/api-authentication.md
   - ADRs:
       - Modular monolith: adr/ADR-001-modular-monolith.md
       - Python: adr/ADR-002-python-primary-language.md

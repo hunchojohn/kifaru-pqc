@@ -112,6 +112,26 @@ def test_directory_discovery_skips_virtual_environment(tmp_path: Path) -> None:
     )
 
 
+def test_directory_discovery_skips_symlinks(tmp_path: Path) -> None:
+    outside = tmp_path.parent / "kifaru-outside-source.py"
+    outside.write_text(
+        "from cryptography.hazmat import primitives\n",
+        encoding="utf-8",
+    )
+    link = tmp_path / "outside-link.py"
+    try:
+        link.symlink_to(outside)
+    except OSError:
+        pytest.skip("Symbolic links are unavailable on this platform")
+
+    result = discover_directory(tmp_path, UUID(int=7))
+
+    assert all(
+        "outside-link.py" not in evidence.source_ref for evidence in result.evidence
+    )
+    outside.unlink(missing_ok=True)
+
+
 @pytest.mark.parametrize(
     "name",
     ["package.json", "package-lock.json", "pyproject.toml", "requirements.txt"],

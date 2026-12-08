@@ -10,19 +10,42 @@ from fastapi import Depends, FastAPI, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
+from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.requests import Request
+from starlette.responses import Response
 
+from kifaru_pqc.api.security import configured_api_key, require_api_key
 from kifaru_pqc.core.models import (
     CryptographicAsset,
     ObservationStatus,
     Organisation,
     Project,
 )
-from kifaru_pqc.persistence import Base, engine_for_database_url
+from kifaru_pqc.persistence import engine_for_database_url
 from kifaru_pqc.persistence.models import (
     CryptographicAssetRecord,
     OrganisationRecord,
     ProjectRecord,
 )
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    async def dispatch(
+        self,
+        request: Request,
+        call_next: RequestResponseEndpoint,
+    ) -> Response:
+        response = await call_next(request)
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        if request.url.scheme == "https":
+            response.headers["Strict-Transport-Security"] = (
+                "max-age=31536000; includeSubDomains"
+            )
+        return response
 
 
 def database_url() -> str:
@@ -40,7 +63,10 @@ SessionLocal = sessionmaker(bind=_engine, expire_on_commit=False)
 @asynccontextmanager
 async def lifespan(application: FastAPI) -> AsyncGenerator[None, None]:
     del application
-    Base.metadata.create_all(bind=_engine)
+    if configured_api_key() is None:
+        raise RuntimeError(
+            "KIFARU_API_KEY must be configured with at least 32 characters"
+        )
     yield
 
 
@@ -49,7 +75,10 @@ app = FastAPI(
     version="0.1.0",
     description="Evidence-based cryptographic inventory API.",
     lifespan=lifespan,
+    dependencies=[Depends(require_api_key)],
 )
+
+app.add_middleware(SecurityHeadersMiddleware)
 
 
 def get_session() -> Iterator[Session]:

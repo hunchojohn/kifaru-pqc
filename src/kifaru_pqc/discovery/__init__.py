@@ -8,6 +8,11 @@ from kifaru_pqc.discovery.certificates import inspect_certificate
 from kifaru_pqc.discovery.manifests import discover_manifest
 from kifaru_pqc.discovery.models import DiscoveryResult
 from kifaru_pqc.discovery.source import discover_source_file
+from kifaru_pqc.discovery.tls import (
+    ConfiguredTLSTarget,
+    inspect_configured_tls,
+    resolve_tls_addresses,
+)
 
 SKIPPED_DIRECTORIES = frozenset(
     {
@@ -25,13 +30,22 @@ SUPPORTED_SOURCE_SUFFIXES = frozenset(
     {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".cs", ".go", ".rs"}
 )
 SUPPORTED_CERTIFICATE_SUFFIXES = frozenset({".pem", ".crt", ".cer", ".der"})
+MAX_DISCOVERY_FILE_BYTES = 10 * 1024 * 1024
 
 
 def discover_directory(root: Path, project_id: UUID) -> DiscoveryResult:
     assets: list[CryptographicAsset] = []
     evidence: list[Evidence] = []
+    resolved_root = root.resolve()
     for path in root.rglob("*"):
         if not path.is_file():
+            continue
+        if path.is_symlink():
+            continue
+        resolved_path = path.resolve()
+        if resolved_root not in resolved_path.parents:
+            continue
+        if path.stat().st_size > MAX_DISCOVERY_FILE_BYTES:
             continue
         if any(part in SKIPPED_DIRECTORIES for part in path.parts):
             continue
@@ -60,4 +74,7 @@ __all__ = [
     "discover_manifest",
     "discover_source_file",
     "inspect_certificate",
+    "ConfiguredTLSTarget",
+    "inspect_configured_tls",
+    "resolve_tls_addresses",
 ]

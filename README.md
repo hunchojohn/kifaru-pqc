@@ -4,7 +4,7 @@ Kifaru PQC is the working name for a Post-Quantum Cryptography Intelligence and 
 
 ## Development status
 
-This repository is in its foundation phase. It currently provides packaging metadata, contribution and security governance, architecture records, documentation structure, and initial CI configuration. It does not yet implement cryptographic discovery, a scanner, a database, an API, a dashboard, or a risk engine.
+Kifaru PQC is in pre-alpha development. The implemented current version includes typed core models, SQLite/PostgreSQL inventory persistence, a protected FastAPI inventory API, read-only source and manifest discovery, public certificate inspection, configured TLS inspection, provenance, and CLI tooling. It does not yet implement migration intelligence, CBOM generation, SSH discovery, or a command-centre dashboard.
 
 ## Planned product components
 
@@ -20,15 +20,40 @@ The initial core domain defines organisations, projects, cryptographic assets, e
 
 The inventory API persists through SQLAlchemy. PostgreSQL is the production target and requires `psycopg`; SQLite is supported for local tests and does not replace PostgreSQL in production.
 
-Source and manifest discovery is available as a pure, read-only module for package manifests and common source files. It does not perform network scanning and does not classify risk.
+Source and manifest discovery is available as a bounded, read-only module for package manifests and common source files. It does not perform network scanning and does not classify risk.
 
 Certificate discovery parses local PEM or DER public certificates and records public metadata and evidence. Private-key material is rejected.
+
+Configured TLS discovery requires an authorization reference and rejects wildcard, loopback, private, link-local, and multicast targets unless explicitly authorized.
 
 ## Installation status
 
 Kifaru PQC requires Python 3.12 or newer. Docker is recommended for PostgreSQL and complete development environments. OpenSSL remains an integration dependency and will be supported only after provider capability verification.
 
-This repository uses `pyproject.toml` and locked development dependencies for reproducible installation. A virtual environment is recommended for local development.
+This repository uses `pyproject.toml` for package metadata and dependency constraints. A virtual environment is recommended for local development. Dependency ranges and lock strategy are being validated before the first stable release.
+
+## Quick start
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install --upgrade pip
+.venv\Scripts\python.exe -m pip install -e ".[dev]"
+
+$env:KIFARU_API_KEY = "<at-least-32-character-random-secret>"
+$env:KIFARU_DATABASE_URL = "sqlite:///./kifaru.db"
+.venv\Scripts\kifaru-pqc.exe db upgrade
+.venv\Scripts\uvicorn.exe kifaru_pqc.api.app:app --host 127.0.0.1 --port 8000
+```
+
+Call the API with `X-Kifaru-API-Key: <the-same-secret>`.
+
+CLI examples:
+
+```powershell
+kifaru-pqc inspect-directory . --project-id <uuid>
+kifaru-pqc inspect-certificate certificate.pem --project-id <uuid>
+kifaru-pqc inspect-tls example.com --authorization-reference change-ticket/TLS-001 --project-id <uuid>
+```
 
 ## Security notice
 

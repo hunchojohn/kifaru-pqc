@@ -17,6 +17,7 @@ from kifaru_pqc.discovery.models import DiscoveryResult
 
 COLLECTOR = "kifaru-manifest-discovery"
 COLLECTOR_VERSION = "0.1.0"
+MAX_MANIFEST_BYTES = 10 * 1024 * 1024
 
 
 def _object_dict(value: object) -> dict[str, object] | None:
@@ -70,6 +71,8 @@ def _dependency_asset(
 
 
 def discover_manifest(path: Path, project_id: UUID) -> DiscoveryResult:
+    if path.stat().st_size > MAX_MANIFEST_BYTES:
+        raise ValueError("Manifest exceeds the 10 MiB discovery size limit")
     payload = path.read_bytes()
     evidence = _evidence(
         path,

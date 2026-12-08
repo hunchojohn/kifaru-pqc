@@ -19,6 +19,11 @@ All notable changes to this project will be documented in this file.
 - Local PEM and DER certificate metadata discovery.
 - Rejection of private-key-bearing certificate inputs.
 - Certificate discovery tests for RSA, DER, and invalid inputs.
+- Configured TLS handshake discovery with explicit authorization.
+- Private-network and wildcard target safeguards.
+- Fail-closed API-key authentication and security response headers.
+- Typer CLI for directory, certificate, TLS, and database operations.
+- Discovery size limits and directory symlink exclusions.
 
 ## [0.1.0] - 2026-12-07
 
