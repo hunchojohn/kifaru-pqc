@@ -4,6 +4,7 @@ from pathlib import Path
 from uuid import UUID
 
 from kifaru_pqc.core.models import CryptographicAsset, Evidence
+from kifaru_pqc.discovery.certificates import inspect_certificate
 from kifaru_pqc.discovery.manifests import discover_manifest
 from kifaru_pqc.discovery.models import DiscoveryResult
 from kifaru_pqc.discovery.source import discover_source_file
@@ -23,6 +24,7 @@ SKIPPED_DIRECTORIES = frozenset(
 SUPPORTED_SOURCE_SUFFIXES = frozenset(
     {".py", ".js", ".jsx", ".ts", ".tsx", ".java", ".cs", ".go", ".rs"}
 )
+SUPPORTED_CERTIFICATE_SUFFIXES = frozenset({".pem", ".crt", ".cer", ".der"})
 
 
 def discover_directory(root: Path, project_id: UUID) -> DiscoveryResult:
@@ -45,6 +47,10 @@ def discover_directory(root: Path, project_id: UUID) -> DiscoveryResult:
             result = discover_source_file(path, project_id)
             assets.extend(result.assets)
             evidence.extend(result.evidence)
+        elif path.suffix.lower() in SUPPORTED_CERTIFICATE_SUFFIXES:
+            result = inspect_certificate(path, project_id)
+            assets.extend(result.assets)
+            evidence.extend(result.evidence)
     return DiscoveryResult(tuple(assets), tuple(evidence))
 
 
@@ -53,4 +59,5 @@ __all__ = [
     "discover_directory",
     "discover_manifest",
     "discover_source_file",
+    "inspect_certificate",
 ]

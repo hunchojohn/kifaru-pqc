@@ -16,6 +16,9 @@ All notable changes to this project will be documented in this file.
 - API and migration integration tests using SQLite.
 - Read-only source and package-manifest discovery for Python and JavaScript projects.
 - Discovery evidence and inferred asset tests.
+- Local PEM and DER certificate metadata discovery.
+- Rejection of private-key-bearing certificate inputs.
+- Certificate discovery tests for RSA, DER, and invalid inputs.
 
 ## [0.1.0] - 2026-12-07
 

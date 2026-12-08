@@ -22,11 +22,13 @@ The inventory API persists through SQLAlchemy. PostgreSQL is the production targ
 
 Source and manifest discovery is available as a pure, read-only module for package manifests and common source files. It does not perform network scanning and does not classify risk.
 
+Certificate discovery parses local PEM or DER public certificates and records public metadata and evidence. Private-key material is rejected.
+
 ## Installation status
 
-The runtime is currently Python 3.12+. No supported Docker or OpenSSL executable was available during repository foundation. Docker and OpenSSL integrations must be verified before they are documented as requirements or used by implementation code.
+Kifaru PQC requires Python 3.12 or newer. Docker is recommended for PostgreSQL and complete development environments. OpenSSL remains an integration dependency and will be supported only after provider capability verification.
 
-This repository uses `pyproject.toml` for packaging. Dependency installation and lock strategy will be established with a single reproducible tool before application implementation. `uv` was not available in the verified environment; installing it is optional and should be done as a project-tool decision rather than as a system package.
+This repository uses `pyproject.toml` and locked development dependencies for reproducible installation. A virtual environment is recommended for local development.
 
 ## Security notice
 
