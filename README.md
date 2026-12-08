@@ -18,6 +18,8 @@ The first implementation will use a modular monolith. FastAPI will expose the en
 
 The initial core domain defines organisations, projects, cryptographic assets, evidence, findings, provider capabilities, and scans. It deliberately does not contain private-key fields or scanner behavior.
 
+The inventory API persists through SQLAlchemy. PostgreSQL is the production target and requires `psycopg`; SQLite is supported for local tests and does not replace PostgreSQL in production.
+
 ## Installation status
 
 The runtime is currently Python 3.12+. No supported Docker or OpenSSL executable was available during repository foundation. Docker and OpenSSL integrations must be verified before they are documented as requirements or used by implementation code.

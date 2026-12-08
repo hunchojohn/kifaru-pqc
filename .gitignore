@@ -22,6 +22,9 @@ build/
 dist/
 *.egg-info/
 *.egg
+*.db
+*.sqlite
+*.sqlite3
 
 # Secrets and private key material
 *.pem

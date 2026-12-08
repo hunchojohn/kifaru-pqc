@@ -31,12 +31,14 @@ dependencies = [
   "pydantic>=2.10,<3",
   "sqlalchemy>=2.0,<3",
   "alembic>=1.14,<2",
+  "psycopg[binary]>=3.2,<4",
   "typer>=0.15,<1",
 ]
 
 [project.optional-dependencies]
 dev = [
   "hypothesis>=6.120,<7",
+  "httpx>=0.28,<1",
   "mkdocs>=1.6,<2",
   "pyright>=1.1,<2",
   "pytest>=8.3,<9",

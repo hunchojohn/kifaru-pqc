@@ -6,6 +6,7 @@ nav:
       - Core domain: architecture/core-domain.md
   - Development:
       - Package management: development/package-management.md
+      - Database: development/database.md
   - Standards:
       - Register: standards/standards-register.md
   - Security:

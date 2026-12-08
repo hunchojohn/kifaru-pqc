@@ -10,6 +10,10 @@ All notable changes to this project will be documented in this file.
 - Observation-state separation for observed, inferred, and unknown values.
 - Evidence SHA-256 payload validation without storing evidence payload contents.
 - Focused core-domain tests.
+- SQLAlchemy and Alembic persistence models.
+- Initial core inventory Alembic migration.
+- Minimal organisation, project, and cryptographic asset REST endpoints.
+- API and migration integration tests using SQLite.
 
 ## [0.1.0] - 2026-12-07
 
