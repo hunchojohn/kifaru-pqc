@@ -16,6 +16,8 @@ This repository is in its foundation phase. It currently provides packaging meta
 
 The first implementation will use a modular monolith. FastAPI will expose the engine API; Pydantic will validate domain and API models; SQLAlchemy and Alembic will support PostgreSQL persistence. Typer will provide CLI integration later. React, TypeScript, Vite, and Tailwind CSS are reserved for the separately deployable command-centre phase.
 
+The initial core domain defines organisations, projects, cryptographic assets, evidence, findings, provider capabilities, and scans. It deliberately does not contain private-key fields or scanner behavior.
+
 ## Installation status
 
 The runtime is currently Python 3.12+. No supported Docker or OpenSSL executable was available during repository foundation. Docker and OpenSSL integrations must be verified before they are documented as requirements or used by implementation code.
