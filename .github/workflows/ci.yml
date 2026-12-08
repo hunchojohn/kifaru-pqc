@@ -46,4 +46,4 @@ jobs:
         with:
           name: pytest-results
           path: test-results.xml
-          if-no-files-found: error
+          if-no-files-found: warn

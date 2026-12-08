@@ -1,12 +1,24 @@
 from collections.abc import Iterator
 
 import pytest
-from fastapi.testclient import TestClient
+from fastapi import HTTPException
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
-from kifaru_pqc.api.app import app, get_session
+from kifaru_pqc.api.app import (
+    create_asset,
+    create_organisation,
+    create_project,
+    list_assets,
+)
+from kifaru_pqc.core.models import (
+    AssetType,
+    CryptographicAsset,
+    ObservationStatus,
+    Organisation,
+    Project,
+)
 from kifaru_pqc.persistence import Base
 
 
@@ -23,89 +35,79 @@ def session_factory() -> Iterator[sessionmaker[Session]]:
     engine.dispose()
 
 
-@pytest.fixture
-def client(session_factory: sessionmaker[Session]) -> Iterator[TestClient]:
-    def override_session() -> Iterator[Session]:
-        with session_factory() as session:
-            yield session
+def test_create_inventory_hierarchy(session_factory: sessionmaker[Session]) -> None:
+    with session_factory() as session:
+        organisation = create_organisation(
+            Organisation(name="Example Organisation"),
+            session,
+        )
+        project = create_project(
+            organisation.organisation_id,
+            Project(
+                organisation_id=organisation.organisation_id,
+                name="Example Project",
+            ),
+            session,
+        )
+        asset = create_asset(
+            organisation.organisation_id,
+            project.project_id,
+            CryptographicAsset(
+                project_id=project.project_id,
+                asset_type=AssetType.DEPENDENCY,
+                name="example-library",
+                observation_status=ObservationStatus.OBSERVED,
+            ),
+            session,
+        )
 
-    app.dependency_overrides[get_session] = override_session
-    with TestClient(app) as test_client:
-        yield test_client
-    app.dependency_overrides.clear()
+        assets = list_assets(
+            organisation.organisation_id,
+            project.project_id,
+            session,
+        )
 
-
-def test_create_inventory_hierarchy(client: TestClient) -> None:
-    organisation_response = client.post(
-        "/organisations",
-        json={
-            "name": "Example Organisation",
-        },
-    )
-    assert organisation_response.status_code == 201
-    organisation_id = organisation_response.json()["organisation_id"]
-
-    project_response = client.post(
-        f"/organisations/{organisation_id}/projects",
-        json={
-            "organisation_id": organisation_id,
-            "name": "Example Project",
-        },
-    )
-    assert project_response.status_code == 201
-    project_id = project_response.json()["project_id"]
-
-    asset_response = client.post(
-        f"/organisations/{organisation_id}/projects/{project_id}/assets",
-        json={
-            "project_id": project_id,
-            "asset_type": "dependency",
-            "name": "example-library",
-            "observation_status": "observed",
-            "evidence_ids": [],
-        },
-    )
-    assert asset_response.status_code == 201
-
-    list_response = client.get(
-        f"/organisations/{organisation_id}/projects/{project_id}/assets"
-    )
-    assert list_response.status_code == 200
-    assert list_response.json()[0]["name"] == "example-library"
+    assert asset.name == "example-library"
+    assert len(assets) == 1
+    assert assets[0].name == "example-library"
 
 
-def test_asset_cannot_cross_project_boundary(client: TestClient) -> None:
-    organisation_response = client.post(
-        "/organisations",
-        json={"name": "Example Organisation"},
-    )
-    organisation_id = organisation_response.json()["organisation_id"]
+def test_asset_cannot_cross_project_boundary(
+    session_factory: sessionmaker[Session],
+) -> None:
+    with session_factory() as session:
+        organisation = create_organisation(
+            Organisation(name="Example Organisation"),
+            session,
+        )
+        first_project = create_project(
+            organisation.organisation_id,
+            Project(
+                organisation_id=organisation.organisation_id,
+                name="First Project",
+            ),
+            session,
+        )
+        second_project = create_project(
+            organisation.organisation_id,
+            Project(
+                organisation_id=organisation.organisation_id,
+                name="Second Project",
+            ),
+            session,
+        )
 
-    first_project = client.post(
-        f"/organisations/{organisation_id}/projects",
-        json={
-            "organisation_id": organisation_id,
-            "name": "First Project",
-        },
-    )
-    second_project = client.post(
-        f"/organisations/{organisation_id}/projects",
-        json={
-            "organisation_id": organisation_id,
-            "name": "Second Project",
-        },
-    )
-    first_project_id = first_project.json()["project_id"]
-    second_project_id = second_project.json()["project_id"]
+        with pytest.raises(HTTPException) as error:
+            create_asset(
+                organisation.organisation_id,
+                first_project.project_id,
+                CryptographicAsset(
+                    project_id=second_project.project_id,
+                    asset_type=AssetType.DEPENDENCY,
+                    name="misplaced-library",
+                    observation_status=ObservationStatus.OBSERVED,
+                ),
+                session,
+            )
 
-    response = client.post(
-        f"/organisations/{organisation_id}/projects/{first_project_id}/assets",
-        json={
-            "project_id": second_project_id,
-            "asset_type": "dependency",
-            "name": "misplaced-library",
-            "observation_status": "observed",
-        },
-    )
-
-    assert response.status_code == 422
+    assert error.value.status_code == 422

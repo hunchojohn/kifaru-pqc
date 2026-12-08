@@ -38,3 +38,7 @@ Discovery modules -> evidence -> inventory
 - `cli`: local command interface.
 
 Future modules must not be exposed as working implementations until they contain tested behavior.
+
+## Discovery boundary
+
+The discovery module collects evidence and creates candidate cryptographic assets. It does not assign quantum risk, compliance status, or migration status. Source detections are inferred; package-manifest detections are observed from the declared dependency evidence.

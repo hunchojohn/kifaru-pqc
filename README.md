@@ -20,6 +20,8 @@ The initial core domain defines organisations, projects, cryptographic assets, e
 
 The inventory API persists through SQLAlchemy. PostgreSQL is the production target and requires `psycopg`; SQLite is supported for local tests and does not replace PostgreSQL in production.
 
+Source and manifest discovery is available as a pure, read-only module for package manifests and common source files. It does not perform network scanning and does not classify risk.
+
 ## Installation status
 
 The runtime is currently Python 3.12+. No supported Docker or OpenSSL executable was available during repository foundation. Docker and OpenSSL integrations must be verified before they are documented as requirements or used by implementation code.

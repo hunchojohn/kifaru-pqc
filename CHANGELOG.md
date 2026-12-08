@@ -14,6 +14,8 @@ All notable changes to this project will be documented in this file.
 - Initial core inventory Alembic migration.
 - Minimal organisation, project, and cryptographic asset REST endpoints.
 - API and migration integration tests using SQLite.
+- Read-only source and package-manifest discovery for Python and JavaScript projects.
+- Discovery evidence and inferred asset tests.
 
 ## [0.1.0] - 2026-12-07
 
